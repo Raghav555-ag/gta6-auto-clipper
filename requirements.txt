@@ -14,3 +14,4 @@ tqdm>=4.66.0
 click>=8.1.7
 librosa>=0.10.0
 scipy>=1.11.0
+soundfile>=0.12.0
