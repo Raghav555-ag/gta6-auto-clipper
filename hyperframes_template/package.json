@@ -1,0 +1,10 @@
+{
+  "name": "hyperframes-gta6-studio",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "check": "hyperframes check",
+    "lint": "hyperframes lint",
+    "render": "hyperframes render"
+  }
+}

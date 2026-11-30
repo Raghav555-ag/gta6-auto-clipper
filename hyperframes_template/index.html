@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="en" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>GTA 6 Studio HyperFrames Composition</title>
+    <script src="./assets/js/gsap.min.js"></script>
+    <script src="./edit_plan.js"></script>
+    <style>
+      @font-face {
+        font-family: 'Montserrat ExtraBold';
+        src: url('./assets/fonts/Montserrat-ExtraBold.ttf') format('truetype'),
+             url('./assets/fonts/Montserrat-ExtraBold.woff2') format('woff2');
+        font-weight: 800;
+        font-style: normal;
+        font-display: block;
+      }
+
+      @font-face {
+        font-family: 'Poppins Black';
+        src: url('./assets/fonts/Poppins-Black.ttf') format('truetype');
+        font-weight: 900;
+        font-style: normal;
+        font-display: block;
+      }
+
+      :root {
+        --ground: #0a0c10;
+        --color-yellow: #FFD500;
+        --color-red: #FF2E2E;
+        --color-green: #00FF88;
+        --color-white: #FFFFFF;
+        --font-kicker: 'Poppins Black', sans-serif;
+        --font-title: 'Montserrat ExtraBold', sans-serif;
+        --font-subtitles: 'Montserrat ExtraBold', sans-serif;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html, body {
+        margin: 0;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: var(--ground);
+        font-family: var(--font-title);
+        user-select: none;
+      }
+
+      #root {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: #000000;
+      }
+
+      .clip {
+        position: absolute;
+      }
+
+      /* LAYER 1: Background Video */
+      #bg-video {
+        top: 0;
+        left: 0;
+        width: 1080px;
+        height: 1920px;
+        object-fit: cover;
+        filter: blur(20px) brightness(0.60) contrast(1.05);
+        transform: scale(1.08);
+        z-index: 10;
+      }
+
+      /* LAYER 2: Clean Wide 16:9 Gameplay Video */
+      #main-video {
+        top: 656px;
+        left: 0;
+        width: 1080px;
+        height: 608px;
+        object-fit: cover;
+        border-radius: 18px;
+        box-shadow: 0 16px 54px rgba(0, 0, 0, 0.85), 0 0 0 1.5px rgba(255, 255, 255, 0.12);
+        z-index: 20;
+        transform-origin: center center;
+      }
+
+      /* LAYER 3: Top Hook Stack */
+      #hook-stack {
+        top: 172px;
+        left: 0;
+        width: 1080px;
+        height: 250px;
+        z-index: 30;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        pointer-events: none;
+      }
+
+      #hook-kicker {
+        font-family: var(--font-kicker);
+        font-size: 46px;
+        font-weight: 900;
+        text-transform: uppercase;
+        color: var(--color-yellow);
+        letter-spacing: 0.04em;
+        -webkit-text-stroke: 3.5px #000000;
+        text-shadow: 0 0 16px rgba(255, 213, 0, 0.85), 0 4px 10px rgba(0, 0, 0, 0.95);
+        margin-bottom: 12px;
+      }
+
+      #main-title-wrap {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(12, 14, 20, 0.82);
+        backdrop-filter: blur(12px);
+        border: 2px solid rgba(255, 255, 255, 0.20);
+        border-radius: 20px;
+        padding: 10px 32px;
+        box-shadow: 0 10px 32px rgba(0, 0, 0, 0.75);
+      }
+
+      #main-title {
+        font-family: var(--font-title);
+        font-size: 58px;
+        font-weight: 800;
+        text-transform: uppercase;
+        color: var(--color-white);
+        letter-spacing: -0.01em;
+        text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+      }
+
+      /* LAYER 4: Subtitles */
+      #captions-layer {
+        top: 1360px;
+        left: 0;
+        width: 1080px;
+        height: 200px;
+        z-index: 40;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+      }
+
+      .caption-burst {
+        display: none;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        padding: 0 40px;
+        text-align: center;
+      }
+
+      .caption-word {
+        display: inline-block;
+        font-family: var(--font-subtitles);
+        font-size: 68px;
+        font-weight: 900;
+        text-transform: uppercase;
+        color: #FFFFFF;
+        -webkit-text-stroke: 4px #000000;
+        text-shadow: 2px 4px 10px rgba(0, 0, 0, 0.95);
+        transform-origin: center center;
+        letter-spacing: 0.02em;
+      }
+
+      .word-glow-danger {
+        color: var(--color-red) !important;
+        text-shadow: 0 0 20px rgba(255, 46, 46, 0.95), 0 4px 10px rgba(0, 0, 0, 0.95) !important;
+      }
+
+      .word-glow-hype {
+        color: var(--color-yellow) !important;
+        text-shadow: 0 0 20px rgba(255, 213, 0, 0.95), 0 4px 10px rgba(0, 0, 0, 0.95) !important;
+      }
+
+      .word-glow-win {
+        color: var(--color-green) !important;
+        text-shadow: 0 0 20px rgba(0, 255, 136, 0.95), 0 4px 10px rgba(0, 0, 0, 0.95) !important;
+      }
+
+      /* LAYER 5: Mood Panels & Overlays */
+      #dark-flash-overlay {
+        top: 0;
+        left: 0;
+        width: 1080px;
+        height: 1920px;
+        background: #000000;
+        opacity: 0;
+        pointer-events: none;
+        z-index: 24;
+      }
+
+      #red-vignette-overlay {
+        top: 0;
+        left: 0;
+        width: 1080px;
+        height: 1920px;
+        box-shadow: inset 0 0 140px rgba(255, 46, 46, 0.85);
+        opacity: 0;
+        pointer-events: none;
+        z-index: 25;
+      }
+
+      #mood-panels-container {
+        top: 1240px;
+        left: 0;
+        width: 1080px;
+        height: 120px;
+        z-index: 50;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+      }
+
+      .mood-badge {
+        display: none;
+        align-items: center;
+        gap: 16px;
+        padding: 14px 38px;
+        border-radius: 28px;
+        font-family: var(--font-kicker);
+        font-size: 44px;
+        font-weight: 900;
+        text-transform: uppercase;
+        color: #FFFFFF;
+        box-shadow: 0 14px 40px rgba(0, 0, 0, 0.85);
+        backdrop-filter: blur(14px);
+        transform-origin: center center;
+      }
+
+      .badge-laugh {
+        background: rgba(18, 18, 24, 0.88);
+        border: 2px solid rgba(255, 213, 0, 0.45);
+      }
+
+      .badge-sigma {
+        background: rgba(15, 15, 20, 0.92);
+        border: 2px solid rgba(255, 46, 46, 0.55);
+      }
+
+      .badge-shock {
+        background: rgba(22, 14, 18, 0.92);
+        border: 2px solid rgba(255, 120, 0, 0.60);
+      }
+
+      /* LAYER 6: Canvas 2D Overlay */
+      #canvas-pixelfx {
+        top: 0;
+        left: 0;
+        width: 1080px;
+        height: 1920px;
+        pointer-events: none;
+        z-index: 60;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="30"
+      data-width="1080"
+      data-height="1920"
+    >
+      <!-- Layer 1: Blurred Background Video -->
+      <video id="bg-video" class="clip" src="./assets/source_slice.mp4" data-start="0" data-duration="30" muted playsinline></video>
+
+      <!-- Visual punch overlays -->
+      <div id="dark-flash-overlay" class="clip" data-start="0" data-duration="30"></div>
+      <div id="red-vignette-overlay" class="clip" data-start="0" data-duration="30"></div>
+
+      <!-- Layer 2: Clean Wide 16:9 Gameplay Video -->
+      <video id="main-video" class="clip" src="./assets/source_slice.mp4" data-start="0" data-duration="30" data-has-audio="true" playsinline></video>
+
+      <!-- Layer 3: Top Hook Stack -->
+      <div id="hook-stack" class="clip" data-start="0" data-duration="4" data-layout-allow-safe-zone>
+        <div id="hook-kicker" data-layout-allow-safe-zone>HOW IS THIS POSSIBLE?! 🔥</div>
+        <div id="main-title-wrap" data-layout-allow-safe-zone>
+          <span id="main-title" data-layout-allow-safe-zone>GTA 6 JET SKI PHYSICS IS BROKEN</span>
+        </div>
+      </div>
+
+      <!-- Layer 5: Balanced Mood Reaction Panels -->
+      <div id="mood-panels-container" class="clip" data-start="0" data-duration="30">
+        <div id="badge-laugh" class="mood-badge badge-laugh">
+          <span class="badge-icon">😂</span>
+          <span class="badge-text">BRO WHAT?! 😂</span>
+        </div>
+        <div id="badge-sigma" class="mood-badge badge-sigma">
+          <span class="badge-icon">💀</span>
+          <span class="badge-text">PURE CHAOS 💀</span>
+        </div>
+        <div id="badge-shock" class="mood-badge badge-shock">
+          <span class="badge-icon">🤯</span>
+          <span class="badge-text">INSANE CRASH 💥</span>
+        </div>
+      </div>
+
+      <!-- Layer 4: Bottom Hybrid Glowing Subtitles -->
+      <div id="captions-layer" class="clip" data-start="0" data-duration="30"></div>
+
+      <!-- Layer 6: Subtle pixelfx Canvas 2D Overlay -->
+      <canvas id="canvas-pixelfx" class="clip" width="1080" height="1920" data-start="0" data-duration="30"></canvas>
+    </div>
+
+    <script>
+      (function () {
+        const plan = window.EDIT_PLAN || {};
+        const duration = Math.max(1.0, parseFloat(plan.duration_sec || 30.0));
+        const rootEl = document.getElementById("root");
+        rootEl.setAttribute("data-duration", duration.toString());
+
+        document.querySelectorAll(".clip").forEach(el => {
+          if (el.id !== "hook-stack") {
+            el.setAttribute("data-duration", duration.toString());
+          }
+        });
+
+        // Top Hook Header
+        const kickerText = (plan.hook_kicker || (plan.hook_header && plan.hook_header.kicker) || "HOW IS THIS POSSIBLE?! 🔥").trim();
+        const mainTitleText = (plan.main_title || (plan.hook_header && plan.hook_header.main_title) || "GTA 6 GAMEPLAY MOMENT 🔥").trim();
+        document.getElementById("hook-kicker").textContent = kickerText;
+        document.getElementById("main-title").textContent = mainTitleText;
+
+        // Construct Subtitle Bursts
+        const captionsLayer = document.getElementById("captions-layer");
+        const words = plan.words || [];
+        const highlightMap = {};
+        if (plan.highlight_words && Array.isArray(plan.highlight_words)) {
+          plan.highlight_words.forEach(hw => {
+            if (hw && hw.word) {
+              highlightMap[hw.word.toLowerCase().replace(/[^a-z0-9]/g, "")] = hw.mood || "hype";
+            }
+          });
+        }
+
+        const bursts = [];
+        let currentBurst = [];
+        for (let i = 0; i < words.length; i++) {
+          currentBurst.push(words[i]);
+          if (currentBurst.length >= 3 || i === words.length - 1) {
+            bursts.push(currentBurst);
+            currentBurst = [];
+          }
+        }
+
+        bursts.forEach((burst, bIdx) => {
+          const burstEl = document.createElement("div");
+          burstEl.id = `burst-${bIdx}`;
+          burstEl.className = "caption-burst";
+          burst.forEach((w, wIdx) => {
+            const wordSpan = document.createElement("span");
+            wordSpan.id = `word-${bIdx}-${wIdx}`;
+            wordSpan.className = "caption-word";
+            wordSpan.textContent = w.word;
+            burstEl.appendChild(wordSpan);
+          });
+          captionsLayer.appendChild(burstEl);
+        });
+
+        // GSAP Master Timeline
+        const tl = gsap.timeline({ paused: true });
+
+        // Hook Entrance and Exit
+        tl.fromTo(
+          "#hook-stack",
+          { scale: 0.85, opacity: 0, y: -20 },
+          { scale: 1.0, opacity: 1, y: 0, duration: 0.22, ease: "back.out(1.6)" },
+          0.05
+        );
+        const hookDuration = Math.min(3.8, Math.max(1.5, duration - 0.5));
+        tl.to(
+          "#hook-stack",
+          { opacity: 0, y: -25, scale: 0.95, duration: 0.25, ease: "power2.in" },
+          hookDuration
+        );
+
+        // Beats Micro-zoom Punches
+        const beats = plan.beats_sec || [];
+        const moodEvents = plan.mood_events || [];
+
+        beats.forEach((bTime, idx) => {
+          if (bTime >= 0.5 && bTime < duration - 0.5 && idx % 4 === 0) {
+            tl.to("#main-video", { scale: 1.035, duration: 0.08, ease: "power2.out" }, bTime);
+            tl.to("#main-video", { scale: 1.0, duration: 0.18, ease: "power2.inOut" }, bTime + 0.08);
+          }
+        });
+
+        // Mood Events & Reactions
+        moodEvents.forEach(ev => {
+          const t = parseFloat(ev.time_sec || 0);
+          if (t < 0 || t >= duration) return;
+
+          const moodType = (ev.mood || "laugh").toLowerCase();
+
+          if (moodType === "sigma_crazy" || moodType === "shock_impact") {
+            tl.to("#main-video", { scale: 1.07, duration: 0.12, ease: "power2.out" }, t);
+            tl.to("#main-video", { scale: 1.0, duration: 0.28, ease: "power2.inOut" }, t + 0.12);
+          }
+
+          if (moodType === "sigma_crazy") {
+            tl.fromTo("#dark-flash-overlay", { opacity: 0 }, { opacity: 0.65, duration: 0.10, ease: "power2.out" }, t);
+            tl.to("#dark-flash-overlay", { opacity: 0, duration: 0.25, ease: "power2.in" }, t + 0.10);
+          }
+
+          if (moodType === "shock_impact") {
+            tl.fromTo("#red-vignette-overlay", { opacity: 0 }, { opacity: 0.85, duration: 0.08, ease: "power2.out" }, t);
+            tl.to("#red-vignette-overlay", { opacity: 0, duration: 0.22, ease: "power2.in" }, t + 0.08);
+            tl.to("#main-video", { x: -6, y: 4, duration: 0.04 }, t);
+            tl.to("#main-video", { x: 6, y: -4, duration: 0.04 }, t + 0.04);
+            tl.to("#main-video", { x: -3, y: 2, duration: 0.04 }, t + 0.08);
+            tl.to("#main-video", { x: 0, y: 0, duration: 0.04 }, t + 0.12);
+          }
+
+          let badgeId = "#badge-laugh";
+          if (moodType === "sigma_crazy") badgeId = "#badge-sigma";
+          else if (moodType === "shock_impact") badgeId = "#badge-shock";
+
+          const badgeEl = document.querySelector(badgeId);
+          if (badgeEl && ev.text) {
+            badgeEl.querySelector(".badge-text").textContent = ev.text;
+          }
+
+          tl.set(badgeId, { display: "flex", scale: 0.75, opacity: 0 }, t);
+          tl.to(badgeId, { scale: 1.04, opacity: 1, duration: 0.20, ease: "back.out(1.8)" }, t);
+          tl.to(badgeId, { scale: 1.0, duration: 0.10 }, t + 0.20);
+          tl.to(badgeId, { scale: 0.90, opacity: 0, duration: 0.20, ease: "power2.in" }, t + 1.40);
+          tl.set(badgeId, { display: "none" }, t + 1.60);
+        });
+
+        // Subtitle Bursts & Word Karaoke
+        bursts.forEach((burst, bIdx) => {
+          if (!burst.length) return;
+          const bStart = burst[0].start;
+          const bEnd = burst[burst.length - 1].end;
+          const burstId = `#burst-${bIdx}`;
+
+          tl.set(burstId, { display: "flex", opacity: 0 }, bStart);
+          tl.to(burstId, { opacity: 1, duration: 0.06 }, bStart);
+          tl.to(burstId, { opacity: 0, duration: 0.06 }, bEnd);
+          tl.set(burstId, { display: "none" }, bEnd + 0.06);
+
+          burst.forEach((w, wIdx) => {
+            const wordId = `#word-${bIdx}-${wIdx}`;
+            const cleanWord = (w.word || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+            let mood = highlightMap[cleanWord] || w.mood || "normal";
+
+            let glowClass = "";
+            if (mood === "danger" || mood === "crazy" || cleanWord.match(/broken|physics|cops|damage|died|busted/)) {
+              glowClass = "word-glow-danger";
+            } else if (mood === "hype" || cleanWord.match(/jet|ski|insane|stunt|super|money/)) {
+              glowClass = "word-glow-hype";
+            } else if (mood === "win" || cleanWord.match(/flew|escape|clean|survived/)) {
+              glowClass = "word-glow-win";
+            }
+
+            tl.to(wordId, { scale: 1.18, duration: 0.07, ease: "power2.out" }, w.start);
+            if (glowClass) {
+              tl.call(() => {
+                const el = document.querySelector(wordId);
+                if (el) el.classList.add(glowClass);
+              }, null, w.start);
+              tl.call(() => {
+                const el = document.querySelector(wordId);
+                if (el) el.classList.remove(glowClass);
+              }, null, w.end);
+            }
+            tl.to(wordId, { scale: 1.0, duration: 0.12, ease: "power2.in" }, w.start + 0.07);
+          });
+        });
+
+        tl.to({}, { duration: duration }, 0);
+
+        // LAYER 6: Subtle pixelfx Canvas 2D Accent
+        const canvas = document.getElementById("canvas-pixelfx");
+        const ctx = canvas.getContext("2d");
+
+        function pHash(i, seed) {
+          const val = Math.sin(i * 12.9898 + seed * 78.233) * 43758.5453;
+          return val - Math.floor(val);
+        }
+
+        function drawSparkBurst(context, localT, seed, cx, cy) {
+          const burstDur = 0.40;
+          if (localT < 0 || localT > burstDur) return;
+
+          const progress = localT / burstDur;
+          const alpha = 1.0 - progress;
+          const count = 28;
+
+          context.save();
+          for (let i = 0; i < count; i++) {
+            const angle = (2.0 * Math.PI * i) / count + (pHash(i, seed) - 0.5) * 0.45;
+            const speed = 280 + pHash(i + 50, seed) * 420;
+            const dist = speed * localT - 220 * localT * localT;
+            const px = cx + Math.cos(angle) * dist;
+            const py = cy + Math.sin(angle) * dist + 80 * localT * localT;
+            const size = (4.5 + pHash(i + 100, seed) * 3.5) * (1.0 - progress * 0.7);
+
+            const colorRnd = pHash(i + 200, seed);
+            let color = `rgba(255, 213, 0, ${alpha})`;
+            if (colorRnd > 0.65) color = `rgba(255, 46, 46, ${alpha})`;
+            else if (colorRnd > 0.4) color = `rgba(255, 255, 255, ${alpha})`;
+
+            context.fillStyle = color;
+            context.beginPath();
+            context.arc(px, py, Math.max(1, size), 0, Math.PI * 2);
+            context.fill();
+          }
+          context.restore();
+        }
+
+        function updateCanvas(t) {
+          ctx.clearRect(0, 0, 1080, 1920);
+          moodEvents.forEach((ev, idx) => {
+            if (ev.use_pixelfx) {
+              const evTime = parseFloat(ev.time_sec || 0);
+              const localT = t - evTime;
+              if (localT >= 0 && localT <= 0.40) {
+                const seed = 1000 + idx * 37;
+                drawSparkBurst(ctx, localT, seed, 540, 960);
+              }
+            }
+          });
+        }
+
+        tl.eventCallback("onUpdate", () => {
+          updateCanvas(tl.time());
+        });
+
+        window.__timelines = window.__timelines || {};
+        window.__timelines["main"] = tl;
+        tl.seek(0);
+      })();
+    </script>
+  </body>
+</html>

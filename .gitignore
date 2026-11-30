@@ -14,8 +14,12 @@ ENV/
 downloads/
 output/
 clips/
+pro_clips/
+studio_clips/
 temp/
 work/
+.hyperframes/
+**/.hyperframes/
 *.mp4
 *.mkv
 *.webm
@@ -23,6 +27,7 @@ work/
 *.wav
 *.mp3
 !assets/**
+!hyperframes_template/assets/source_slice.mp4
 
 # Credentials & secrets
 client_secrets.json
