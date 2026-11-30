@@ -1,0 +1,15 @@
+{
+  "name": "gta6-studio-clipper",
+  "version": "1.0.0",
+  "description": "Deterministic studio-grade short-form video generation pipeline with HyperFrames",
+  "private": true,
+  "scripts": {
+    "doctor": "hyperframes doctor",
+    "lint": "hyperframes lint hyperframes_template",
+    "check": "hyperframes check hyperframes_template",
+    "render": "python run_studio_clipper.py"
+  },
+  "dependencies": {
+    "hyperframes": "^0.10.2"
+  }
+}
