@@ -1,6 +1,7 @@
 """Unit tests for YouTube Data API v3 publishing and state-tracking module."""
 
 import json
+import shutil
 import unittest
 from pathlib import Path
 from unittest.mock import MagicMock, patch
@@ -175,6 +176,63 @@ class TestYouTubeUploader(unittest.TestCase):
         self.assertTrue(mock_sleep.called)
         self.assertTrue(publisher.state_tracker.is_processed("rate_limited_vid"))
 
+    def test_find_highest_scoring_unuploaded_clip(self):
+        """Test auto-discovery of highest scoring unuploaded clip."""
+        import uploader
+        temp_dir = Path("test_uploader_studio_dir")
+        temp_dir.mkdir(parents=True, exist_ok=True)
+        self.addCleanup(lambda: shutil.rmtree(temp_dir, ignore_errors=True))
+
+        clip1 = temp_dir / "clip_01_final.mp4"
+        clip1.write_bytes(b"clip1")
+        clip2 = temp_dir / "clip_02_final.mp4"
+        clip2.write_bytes(b"clip2")
+
+        work_dir = temp_dir / "work"
+        work_dir.mkdir(parents=True, exist_ok=True)
+        hotspot_data = [
+            {"clip_id": "clip_01", "viral_score": 88, "main_title": "Title 1"},
+            {"clip_id": "clip_02", "viral_score": 97, "main_title": "Title 2"},
+        ]
+        (work_dir / "hotspot_clips.json").write_text(json.dumps(hotspot_data), encoding="utf-8")
+
+        best = uploader.find_highest_scoring_unuploaded_clip(
+            studio_dir=temp_dir,
+            work_dir=work_dir,
+            ledger_path=self.test_ledger,
+        )
+        self.assertIsNotNone(best)
+        self.assertEqual(best["clip_id"], "clip_02")
+        self.assertEqual(best["viral_score"], 97)
+
+    def test_upload_highest_scoring_studio_clip_dry_run(self):
+        """Test dry run execution of highest scoring clip upload."""
+        import uploader
+        temp_dir = Path("test_uploader_dry_run_dir")
+        temp_dir.mkdir(parents=True, exist_ok=True)
+        self.addCleanup(lambda: shutil.rmtree(temp_dir, ignore_errors=True))
+
+        clip = temp_dir / "clip_01_final.mp4"
+        clip.write_bytes(b"clip_data")
+
+        work_dir = temp_dir / "work"
+        work_dir.mkdir(parents=True, exist_ok=True)
+        (work_dir / "hotspot_clips.json").write_text(
+            json.dumps([{"clip_id": "clip_01", "viral_score": 95, "main_title": "Best Clip"}]),
+            encoding="utf-8",
+        )
+
+        res = uploader.upload_highest_scoring_studio_clip(
+            studio_dir=temp_dir,
+            work_dir=work_dir,
+            ledger_path=self.test_ledger,
+            dry_run=True,
+        )
+        self.assertIsNotNone(res)
+        self.assertEqual(res["short_id"], "dry_run_id_12345")
+        self.assertEqual(res["viral_score"], 95)
+
 
 if __name__ == "__main__":
+    import shutil
     unittest.main()
